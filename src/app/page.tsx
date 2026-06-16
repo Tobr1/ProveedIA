@@ -1,65 +1,143 @@
-import Image from "next/image";
+﻿import Link from "next/link";
+import { ArrowRight, CheckCircle2, ChevronRight, FileText, Search, Sparkles, Star, Users } from "lucide-react";
+import { AppShell, Card, MiniLine, SearchHero } from "@/components/app-shell";
+import { categories, quickCategories, stats, suppliers } from "@/lib/mock-data";
+
+const actions = [
+  { title: "Generar una terna", text: "Empeza desde una necesidad de compra y obtene 3 proveedores justificados.", icon: Sparkles, href: "/buscar" },
+  { title: "Revisar documentacion", text: "23 proveedores tienen vencimientos proximos para validar.", icon: FileText, href: "/proveedores" },
+  { title: "Calificar proveedor", text: "Carga una evaluacion despues de una contratacion finalizada.", icon: CheckCircle2, href: "/proveedores" },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <AppShell active="/" title="Hola, Agustin" subtitle="Un resumen claro para decidir proveedores sin ver todo de golpe.">
+      <SearchHero />
+
+      <div className="mt-6 grid grid-cols-2 gap-6 sm:grid-cols-3 xl:grid-cols-6">
+        {quickCategories.map((category) => (
+          <button key={category.label} className="interactive-card rounded-2xl bg-[var(--surface)] px-5 py-4 text-base font-black text-[var(--foreground)] shadow-sm ring-1 ring-[var(--line)]">
+            <span className="mr-2 text-2xl">{category.icon}</span>{category.label}
+          </button>
+        ))}
+        <Link href="/categorias" className="interactive-card rounded-2xl bg-[var(--surface)] px-5 py-4 text-center text-base font-black text-blue-600 shadow-sm ring-1 ring-[var(--line)]">▦ Ver todas</Link>
+      </div>
+
+      <section className="mt-7 grid gap-6 lg:grid-cols-3">
+        {stats.slice(0, 3).map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Card key={stat.label} className="animate-rise p-7">
+              <div className="flex items-center justify-between gap-6">
+                <div className="flex items-center gap-6">
+                  <div className={`grid h-[72px] w-[72px] place-items-center rounded-2xl ${stat.bg} ${stat.color}`}><Icon className="h-8 w-8" /></div>
+                  <div>
+                    <p className="text-base font-bold text-muted">{stat.label}</p>
+                    <p className="mt-1 text-4xl font-black tracking-[-0.04em]">{stat.value}</p>
+                    <p className="mt-1 text-sm font-semibold text-emerald-600">{stat.note}</p>
+                  </div>
+                </div>
+                <MiniLine color={stat.line} />
+              </div>
+            </Card>
+          );
+        })}
+      </section>
+
+      <div className="mt-7 grid gap-7 xl:grid-cols-[1fr_.8fr]">
+        <Card className="p-7">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h3 className="text-2xl font-black">Acciones sugeridas</h3>
+              <p className="mt-1 text-base font-semibold text-muted">Lo importante para continuar hoy.</p>
+            </div>
+            <Sparkles className="h-6 w-6 text-violet-500" />
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {actions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <Link key={action.title} href={action.href} className="interactive-card rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] p-6">
+                  <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-blue-600 text-white"><Icon className="h-5 w-5" /></div>
+                  <h4 className="font-black">{action.title}</h4>
+                  <p className="mt-2 text-base font-medium text-muted">{action.text}</p>
+                  <span className="mt-6 inline-flex items-center gap-1 text-base font-black text-blue-600">Abrir <ArrowRight className="h-4 w-4" /></span>
+                </Link>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card className="p-7">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-2xl font-black">Proveedores destacados</h3>
+            <Link href="/proveedores" className="text-base font-bold text-blue-600">Ver todos</Link>
+          </div>
+          <div className="space-y-4">
+            {suppliers.slice(0, 3).map((supplier) => {
+              const Icon = supplier.icon;
+              return (
+                <Link href={`/proveedores/${supplier.slug}`} key={supplier.name} className="interactive-card flex items-center gap-6 rounded-2xl bg-[var(--surface-soft)] p-6 ring-1 ring-[var(--line)]">
+                  <div className="grid h-14 w-14 place-items-center rounded-2xl bg-blue-600 text-white"><Icon className="h-5 w-5" /></div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-base font-black">{supplier.name}</p>
+                    <p className="text-sm font-medium text-muted">{supplier.type}</p>
+                  </div>
+                  <div className="flex items-center gap-1 text-base font-black"><Star className="h-4 w-4 fill-emerald-500 text-emerald-500" />{supplier.rating}</div>
+                  <ChevronRight className="h-5 w-5 text-muted" />
+                </Link>
+              );
+            })}
+          </div>
+        </Card>
+      </div>
+
+      <div className="mt-7 grid gap-7 xl:grid-cols-[.85fr_1.15fr]">
+        <Card className="p-7">
+          <h3 className="mb-4 text-2xl font-black">Categorias principales</h3>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {categories.slice(0, 4).map((category) => (
+              <Link href="/categorias" key={category.label} className="interactive-card flex items-center gap-6 rounded-2xl bg-[var(--surface-soft)] p-6 ring-1 ring-[var(--line)]">
+                <div className={`grid h-14 w-14 place-items-center rounded-xl ${category.bg} text-2xl`}>{category.icon}</div>
+                <div className="min-w-0">
+                  <p className="truncate text-base font-black">{category.label}</p>
+                  <p className="text-sm font-medium text-muted">{category.total}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="p-7">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-2xl font-black">Lectura rapida del mes</h3>
+            <Users className="h-6 w-6 text-blue-600" />
+          </div>
+          <div className="grid gap-6 md:grid-cols-[1fr_180px] md:items-center">
+            <div className="space-y-4">
+              <p className="text-base font-semibold text-muted">El sistema esta priorizando proveedores activos con documentacion vigente y buen cumplimiento historico.</p>
+              <div className="grid gap-6 sm:grid-cols-3">
+                <div className="rounded-2xl bg-[var(--surface-soft)] p-6 ring-1 ring-[var(--line)]"><p className="text-4xl font-black">78</p><p className="text-sm font-bold text-muted">Score promedio</p></div>
+                <div className="rounded-2xl bg-[var(--surface-soft)] p-6 ring-1 ring-[var(--line)]"><p className="text-4xl font-black">23</p><p className="text-sm font-bold text-muted">Docs por vencer</p></div>
+                <div className="rounded-2xl bg-[var(--surface-soft)] p-6 ring-1 ring-[var(--line)]"><p className="text-4xl font-black">3</p><p className="text-sm font-bold text-muted">Solicitudes abiertas</p></div>
+              </div>
+            </div>
+            <div className="grid h-40 place-items-center rounded-3xl bg-gradient-to-br from-blue-600 to-violet-600 text-white">
+              <Search className="h-14 w-14" />
+              <p className="text-center text-base font-black">Buscar, comparar y justificar</p>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </AppShell>
   );
 }
+
+
+
+
+
+
+
+
+

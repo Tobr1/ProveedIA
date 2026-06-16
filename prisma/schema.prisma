@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SupplierStatus {
+  ACTIVE
+  OBSERVED
+  SUSPENDED
+}
+
+enum UserRole {
+  ADMIN
+  BUYER
+  SUPERVISOR
+}
+
+enum RequestStatus {
+  DRAFT
+  TRIAGE
+  RECOMMENDED
+  APPROVED
+  CONTRACTED
+}
+
+enum RequestPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model UserProfile {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  fullName         String
+  role             UserRole          @default(BUYER)
+  purchaseRequests PurchaseRequest[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  description String?
+  suppliers   Supplier[]
+  createdAt   DateTime   @default(now())
+}
+
+model Supplier {
+  id              String                   @id @default(cuid())
+  businessName    String
+  taxId           String                   @unique
+  contactName     String?
+  email           String?
+  phone           String?
+  city            String?
+  province        String?
+  status          SupplierStatus           @default(ACTIVE)
+  categoryId      String
+  category        Category                 @relation(fields: [categoryId], references: [id])
+  documents       Document[]
+  ratings         Rating[]
+  contracts       Contract[]
+  antecedents     Antecedent[]
+  recommendations SupplierRecommendation[]
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+}
+
+model PurchaseRequest {
+  id              String                   @id @default(cuid())
+  slug            String                   @unique
+  title           String
+  description     String
+  categoryName    String
+  budget          Decimal?                 @db.Decimal(12, 2)
+  priority        RequestPriority          @default(MEDIUM)
+  status          RequestStatus            @default(DRAFT)
+  dueDate         DateTime?
+  requesterId     String?
+  requester       UserProfile?             @relation(fields: [requesterId], references: [id], onDelete: SetNull)
+  criteria        Json?
+  recommendations SupplierRecommendation[]
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+}
+
+model SupplierRecommendation {
+  id            String          @id @default(cuid())
+  requestId     String
+  request       PurchaseRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  supplierId    String
+  supplier      Supplier        @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  rank          Int
+  score         Int
+  priceEstimate Decimal?        @db.Decimal(12, 2)
+  rationale     String
+  criteria      Json?
+  createdAt     DateTime        @default(now())
+
+  @@unique([requestId, supplierId])
+}
+
+model Rating {
+  id            String   @id @default(cuid())
+  supplierId    String
+  supplier      Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  price         Int
+  compliance    Int
+  quality       Int
+  deliveryTime  Int
+  service       Int
+  documentation Int
+  notes         String?
+  createdAt     DateTime @default(now())
+}
+
+model Contract {
+  id           String   @id @default(cuid())
+  supplierId   String
+  supplier     Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  title        String
+  amount       Decimal? @db.Decimal(12, 2)
+  contractedAt DateTime
+  createdAt    DateTime @default(now())
+}
+
+model Antecedent {
+  id          String   @id @default(cuid())
+  supplierId  String
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  severity    String   @default("info")
+  createdAt   DateTime @default(now())
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  name       String
+  expiresAt  DateTime?
+  fileUrl    String?
+  createdAt  DateTime @default(now())
+}
