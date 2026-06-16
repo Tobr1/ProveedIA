@@ -40,12 +40,12 @@ export function RobotBackground() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-[25] overflow-hidden" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
       <div className="absolute right-[-90px] top-[130px] h-[520px] w-[520px] rounded-full bg-blue-500/10 blur-3xl dark:bg-sky-400/10" />
       <div className="absolute bottom-[-160px] left-[28%] h-[420px] w-[420px] rounded-full bg-violet-500/10 blur-3xl dark:bg-violet-400/10" />
 
       <div
-        className="robot-float absolute bottom-8 right-8 hidden opacity-95 transition-transform duration-300 ease-out md:block"
+        className="robot-float absolute bottom-8 right-8 hidden opacity-20 transition-transform duration-300 ease-out 2xl:block"
         style={{ transform: `translate3d(${motion.x}px, ${motion.y}px, 0) rotate(${motion.x * 0.14}deg)` }}
       >
         <div className="relative">

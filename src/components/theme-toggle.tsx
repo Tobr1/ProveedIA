@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
+const themeStorageKey = "proveedia-theme-v2";
+
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem("proveedia-theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const shouldUseDark = stored ? stored === "dark" : prefersDark;
+    const stored = localStorage.getItem(themeStorageKey);
+    const shouldUseDark = stored === "dark";
     document.documentElement.classList.toggle("dark", shouldUseDark);
     setIsDark(shouldUseDark);
   }, []);
@@ -17,7 +18,7 @@ export function ThemeToggle() {
   function toggleTheme() {
     const next = !isDark;
     document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("proveedia-theme", next ? "dark" : "light");
+    localStorage.setItem(themeStorageKey, next ? "dark" : "light");
     setIsDark(next);
   }
 

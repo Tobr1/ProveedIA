@@ -6,7 +6,7 @@ const settings = [
   { title: "Perfil institucional", text: "Municipio, comprador responsable y area operativa.", icon: UserCog },
   { title: "Seguridad", text: "Roles, permisos y trazabilidad de acciones.", icon: LockKeyhole },
   { title: "Alertas", text: "Vencimientos, observaciones y solicitudes pendientes.", icon: Bell },
-  { title: "Base de datos", text: "Preparado para conectar Supabase o Postgres.", icon: Database },
+  { title: "Base de datos", text: "Supabase conectado y listo para reemplazar datos simulados.", icon: Database },
 ];
 
 const roles = ["Administrador", "Comprador", "Auditor", "Consulta"];
@@ -74,8 +74,12 @@ export default function ConfiguracionPage() {
 
           <Card className="p-6">
             <Database className="mb-4 h-8 w-8 text-blue-600" />
-            <h2 className="text-2xl font-black">Conexion futura</h2>
-            <p className="mt-2 text-base font-semibold text-muted">El esquema Prisma ya deja preparada la estructura para usuarios, proveedores, contratos, calificaciones y documentos.</p>
+            <h2 className="text-2xl font-black">Base conectada</h2>
+            <p className="mt-2 text-base font-semibold text-muted">Supabase ya responde correctamente desde la app. El siguiente paso es reemplazar mock-data por consultas reales.</p>
+            <div className="mt-5 rounded-2xl bg-[var(--surface-soft)] p-4 ring-1 ring-[var(--line)]">
+              <p className="text-sm font-black text-muted">Estado</p>
+              <p className="mt-1 text-2xl font-black text-emerald-600">Conectada</p>
+            </div>
           </Card>
         </div>
       </div>
