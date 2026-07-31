@@ -1,14 +1,38 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { Plus, Search, Star } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { Gauge, HardHat, MessageCircle, Package, Plus, Search, ShieldCheck, Star, type LucideIcon } from "lucide-react";
 import { Card, ScoreRing } from "@/components/app-shell";
-import { suppliers } from "@/lib/mock-data";
+import { suppliers as mockSuppliers } from "@/lib/mock-data";
+import { getWhatsappHref } from "@/lib/mock-data";
+import type { SupplierListItem } from "@/lib/supabase/suppliers";
 
-export function ProvidersBrowser() {
-  const [query, setQuery] = useState("");
+type BrowserSupplier = SupplierListItem & {
+  icon?: LucideIcon;
+  tag?: string;
+  phone?: string;
+};
+
+function getSupplierIcon(supplier: BrowserSupplier) {
+  if (supplier.icon) return supplier.icon;
+  if (supplier.type === "Construccion") return HardHat;
+  if (supplier.type === "Insumos de oficina") return Package;
+  if (supplier.score >= 90) return ShieldCheck;
+  return Gauge;
+}
+
+export function ProvidersBrowser({ initialSuppliers }: { initialSuppliers?: BrowserSupplier[] }) {
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("rubro") ?? "";
+  const [query, setQuery] = useState(initialCategory);
   const [status, setStatus] = useState("Todos");
+  const suppliers = initialSuppliers?.length ? initialSuppliers : mockSuppliers;
+
+  useEffect(() => {
+    setQuery(initialCategory);
+  }, [initialCategory]);
 
   const filteredSuppliers = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -18,7 +42,7 @@ export function ProvidersBrowser() {
       const matchesStatus = status === "Todos" || supplier.status === status;
       return matchesQuery && matchesStatus;
     });
-  }, [query, status]);
+  }, [query, status, suppliers]);
 
   return (
     <>
@@ -53,7 +77,7 @@ export function ProvidersBrowser() {
         </div>
         <div className="divide-y divide-[var(--line)]">
           {filteredSuppliers.map((supplier) => {
-            const Icon = supplier.icon;
+            const Icon = getSupplierIcon(supplier);
             return (
               <article key={supplier.name} className="grid gap-4 px-5 py-4 lg:grid-cols-[1.4fr_.7fr_.7fr_.6fr_.6fr] lg:items-center">
                 <div className="flex items-center gap-3">
@@ -66,7 +90,15 @@ export function ProvidersBrowser() {
                 <p className="text-sm font-bold text-[var(--foreground)]">{supplier.type}</p>
                 <span className={`w-fit rounded-full px-3 py-1 text-xs font-black ${supplier.status === "Observado" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>{supplier.status}</span>
                 <p className="flex items-center gap-1 text-sm font-black"><Star className="h-4 w-4 fill-emerald-500 text-emerald-500" /> {supplier.rating}</p>
-                <div className="flex items-center gap-3"><ScoreRing score={supplier.score} color="#2563eb" /><Link href={`/proveedores/${supplier.slug}`} className="rounded-full bg-blue-50 px-4 py-2 text-xs font-black text-blue-700">Abrir</Link></div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <ScoreRing score={supplier.score} color="#2563eb" />
+                  {supplier.phone ? (
+                    <a href={getWhatsappHref(supplier.phone, supplier.name)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-4 py-2 text-xs font-black text-emerald-700">
+                      <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                    </a>
+                  ) : null}
+                  <Link href={`/proveedores/${supplier.slug}`} className="rounded-full bg-blue-50 px-4 py-2 text-xs font-black text-blue-700">Abrir</Link>
+                </div>
               </article>
             );
           })}

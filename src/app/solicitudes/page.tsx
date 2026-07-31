@@ -1,7 +1,8 @@
 ﻿import Link from "next/link";
 import { BriefcaseBusiness, Plus, Sparkles, Users } from "lucide-react";
 import { AppShell, Card } from "@/components/app-shell";
-import { purchaseRequests } from "@/lib/mock-data";
+import { purchaseRequests as mockPurchaseRequests } from "@/lib/mock-data";
+import { listPurchaseRequests } from "@/lib/supabase/purchase-requests";
 
 const funnel = [
   { label: "Borradores", value: "4" },
@@ -16,9 +17,18 @@ function statusClass(status: string) {
   return "bg-blue-100 text-blue-700";
 }
 
-export default function SolicitudesPage() {
+export default async function SolicitudesPage({ searchParams }: { searchParams?: Promise<{ created?: string }> }) {
+  const params = await searchParams;
+  const created = params?.created;
+  const realPurchaseRequests = await listPurchaseRequests();
+  const purchaseRequests = realPurchaseRequests.length ? realPurchaseRequests : mockPurchaseRequests;
+
   return (
     <AppShell active="/solicitudes" title="Solicitudes" subtitle="Carga necesidades de compra y transformalas en ternas justificadas." compact>
+      {created ? (
+        <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700 ring-1 ring-emerald-100">Solicitud guardada correctamente.</div>
+      ) : null}
+
       <div className="mb-6 flex flex-col gap-4 rounded-[24px] bg-gradient-to-r from-blue-600 to-violet-600 p-7 text-white shadow-[0_24px_70px_rgba(37,99,235,.28)] lg:flex-row lg:items-center lg:justify-between">
         <div>
           <p className="text-sm font-black uppercase tracking-wide text-blue-100">Nuevo proceso</p>

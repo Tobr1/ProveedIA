@@ -21,7 +21,7 @@ function formatDate(value: string) {
   return `${day}/${month}/${year}`;
 }
 
-export function DateField() {
+export function DateField({ name = "dueDate" }: { name?: string }) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -37,6 +37,7 @@ export function DateField() {
         </div>
         <input
           ref={inputRef}
+          name={name}
           type="date"
           value={value}
           onChange={(event) => setValue(event.target.value)}

@@ -3,11 +3,19 @@ import { ArrowLeft, Bot, ClipboardList, Sparkles } from "lucide-react";
 import { AppShell, Card } from "@/components/app-shell";
 import { categories } from "@/lib/mock-data";
 import { DateField } from "@/components/date-field";
+import { createPurchaseRequestAction } from "@/app/actions/purchase-requests";
+import { createClient } from "@/lib/supabase/server";
 
 const priorities = ["Baja", "Media", "Alta", "Urgente"];
 const suggestedCriteria = ["Documentacion vigente", "Antecedentes sin alertas graves", "Cumplimiento historico", "Entrega dentro del plazo", "Experiencia municipal"];
 
-export default function NuevaSolicitudPage() {
+export default async function NuevaSolicitudPage({ searchParams }: { searchParams?: Promise<{ error?: string }> }) {
+  const params = await searchParams;
+  const error = params?.error;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const canWrite = Boolean(user);
+
   return (
     <AppShell active="/solicitudes" title="Nueva solicitud" subtitle="Define la necesidad y deja lista la base para generar una terna." compact>
       <div className="mb-5 flex items-center justify-between gap-4">
@@ -24,28 +32,35 @@ export default function NuevaSolicitudPage() {
             </div>
           </div>
 
-          <form className="space-y-5">
+          {error ? (
+            <div className="mb-5 rounded-2xl bg-rose-50 p-4 text-sm font-bold text-rose-700 ring-1 ring-rose-100">{error}</div>
+          ) : null}
+          {!canWrite ? (
+            <div className="mb-5 rounded-2xl bg-amber-50 p-4 text-sm font-bold text-amber-800 ring-1 ring-amber-100">Guardar solicitudes requiere iniciar sesion institucional.</div>
+          ) : null}
+
+          <form action={createPurchaseRequestAction} className="space-y-5">
             <div>
               <label className="text-sm font-black text-muted">Titulo de la solicitud</label>
-              <input className="mt-2 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-bold outline-none focus:border-blue-500" placeholder="Ej: Compra de notebooks para area tecnica" />
+              <input name="title" required className="mt-2 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-bold outline-none focus:border-blue-500" placeholder="Ej: Compra de notebooks para area tecnica" />
             </div>
 
             <div>
               <label className="text-sm font-black text-muted">Descripcion</label>
-              <textarea className="mt-2 min-h-32 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-semibold outline-none focus:border-blue-500" placeholder="Describe cantidad, alcance, condiciones de entrega, requisitos tecnicos y observaciones." />
+              <textarea name="description" required className="mt-2 min-h-32 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-semibold outline-none focus:border-blue-500" placeholder="Describe cantidad, alcance, condiciones de entrega, requisitos tecnicos y observaciones." />
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
               <div>
                 <label className="text-sm font-black text-muted">Rubro</label>
-                <select className="mt-2 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-bold outline-none focus:border-blue-500">
-                  {categories.map((category) => <option key={category.label}>{category.label}</option>)}
+                <select name="categoryName" className="mt-2 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-bold outline-none focus:border-blue-500">
+                  {categories.map((category) => <option key={category.label} value={category.label}>{category.label}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-black text-muted">Prioridad</label>
-                <select className="mt-2 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-bold outline-none focus:border-blue-500">
-                  {priorities.map((priority) => <option key={priority}>{priority}</option>)}
+                <select name="priority" className="mt-2 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-4 text-base font-bold outline-none focus:border-blue-500">
+                  {priorities.map((priority) => <option key={priority} value={priority}>{priority}</option>)}
                 </select>
               </div>
               <div className="md:col-span-2">
@@ -61,14 +76,14 @@ export default function NuevaSolicitudPage() {
               <div className="mt-3 flex flex-wrap gap-3">
                 {suggestedCriteria.map((criterion) => (
                   <label key={criterion} className="flex cursor-pointer items-center gap-2 rounded-full bg-[var(--surface-soft)] px-4 py-2 text-sm font-black ring-1 ring-[var(--line)]">
-                    <input type="checkbox" defaultChecked className="accent-blue-600" /> {criterion}
+                    <input name="criteria" value={criterion} type="checkbox" defaultChecked className="accent-blue-600" /> {criterion}
                   </label>
                 ))}
               </div>
             </div>
 
             <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-              <button type="button" className="rounded-2xl bg-blue-600 px-6 py-4 text-base font-black text-white shadow-lg shadow-blue-600/20">Guardar borrador</button>
+              <button type="submit" disabled={!canWrite} className="rounded-2xl bg-blue-600 px-6 py-4 text-base font-black text-white shadow-lg shadow-blue-600/20 disabled:cursor-not-allowed disabled:bg-slate-400 disabled:shadow-none">Guardar borrador</button>
               <Link href="/ternas/renovacion-notebooks" className="rounded-2xl bg-violet-600 px-6 py-4 text-center text-base font-black text-white shadow-lg shadow-violet-600/20">Simular terna</Link>
             </div>
           </form>

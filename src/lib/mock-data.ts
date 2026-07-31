@@ -59,12 +59,24 @@ export const categories = [
 ];
 
 export const suppliers = [
-  { slug: "tecnosoluciones-sa", name: "TecnoSoluciones S.A.", type: "Tecnologicos", city: "CABA", status: "Activo", score: 92, rating: "4.9", tag: "Muy confiable", contracts: "12 contrataciones", cuit: "30-71458210-8", docs: "Completa", icon: ShieldCheck },
-  { slug: "compumax-srl", name: "CompuMax SRL", type: "Tecnologicos", city: "CABA", status: "Activo", score: 87, rating: "4.6", tag: "Confiable", contracts: "9 contrataciones", cuit: "30-68542113-2", docs: "Completa", icon: Gauge },
-  { slug: "digital-office-sa", name: "Digital Office SA", type: "Tecnologicos", city: "GBA", status: "Observado", score: 82, rating: "4.4", tag: "Bueno", contracts: "7 contrataciones", cuit: "30-70214851-1", docs: "Por vencer", icon: Gauge },
-  { slug: "insumos-del-centro", name: "Insumos del Centro", type: "Insumos de oficina", city: "Tucuman", status: "Activo", score: 88, rating: "4.7", tag: "Confiable", contracts: "8 contrataciones", cuit: "30-69021477-4", docs: "Completa", icon: Package },
-  { slug: "construcciones-del-sur", name: "Construcciones del Sur", type: "Construccion", city: "Tucuman", status: "Activo", score: 90, rating: "4.8", tag: "Muy confiable", contracts: "15 contrataciones", cuit: "30-71190472-9", docs: "Completa", icon: HardHat },
+  { slug: "tecnosoluciones-sa", name: "TecnoSoluciones S.A.", type: "Tecnologicos", city: "CABA", status: "Activo", score: 92, rating: "4.9", tag: "Muy confiable", contracts: "12 contrataciones", cuit: "30-71458210-8", docs: "Completa", phone: "3814551200", icon: ShieldCheck },
+  { slug: "compumax-srl", name: "CompuMax SRL", type: "Tecnologicos", city: "CABA", status: "Activo", score: 87, rating: "4.6", tag: "Confiable", contracts: "9 contrataciones", cuit: "30-68542113-2", docs: "Completa", phone: "3814552200", icon: Gauge },
+  { slug: "digital-office-sa", name: "Digital Office SA", type: "Tecnologicos", city: "GBA", status: "Observado", score: 82, rating: "4.4", tag: "Bueno", contracts: "7 contrataciones", cuit: "30-70214851-1", docs: "Duda", phone: "3814553300", icon: Gauge },
+  { slug: "insumos-del-centro", name: "Insumos del Centro", type: "Insumos de oficina", city: "Tucuman", status: "Activo", score: 88, rating: "4.7", tag: "Confiable", contracts: "8 contrataciones", cuit: "30-69021477-4", docs: "Completa", phone: "3814554400", icon: Package },
+  { slug: "construcciones-del-sur", name: "Construcciones del Sur", type: "Construccion", city: "Tucuman", status: "Activo", score: 90, rating: "4.8", tag: "Muy confiable", contracts: "15 contrataciones", cuit: "30-71190472-9", docs: "Completa", phone: "3814555500", icon: HardHat },
 ];
+
+export const usageInsights = [
+  { label: "Proveedor mas usado", value: "Construcciones del Sur", note: "15 contrataciones registradas" },
+  { label: "Pedido mas solicitado", value: "Notebooks", note: "Renovacion tecnologica" },
+  { label: "Busqueda mas frecuente", value: "Limpieza", note: "18 consultas este mes" },
+];
+
+export function getWhatsappHref(phone: string, supplierName: string) {
+  const cleanPhone = phone.replace(/\D/g, "");
+  const message = encodeURIComponent(`Hola ${supplierName}, te contactamos desde ProveedIA para consultar disponibilidad y documentacion.`);
+  return `https://wa.me/549${cleanPhone}?text=${message}`;
+}
 
 export const recommended = [
   { rank: 1, slug: "tecnosoluciones-sa", name: "TecnoSoluciones S.A.", area: "Tecnologicos", city: "CABA", score: 92, rating: "4.9", label: "Excelente", color: "#22c55e", details: ["Cumplimiento 96%", "Entregas a tiempo 94%"] },
@@ -92,7 +104,7 @@ export const purchaseRequests = [
     createdAt: "12 Jun 2026",
     criteria: ["Documentacion vigente", "Cobertura en edificios publicos", "Antecedentes sin alertas graves", "Capacidad operativa comprobable"],
     requiredDocuments: ["Constancia fiscal", "Seguro / ART", "Nomina de personal", "Habilitacion municipal"],
-    candidates: ["tecnosoluciones-sa", "insumos-del-centro", "construcciones-del-sur"],
+    candidates: ["construcciones-del-sur", "insumos-del-centro", "digital-office-sa"],
   },
   {
     slug: "compra-sillas-ergonomicas",
